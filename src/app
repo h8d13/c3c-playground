@@ -1,0 +1,21 @@
+// src/app: the src package coordinator (module src).
+module src;
+import std::io;
+
+// utils and prims are children of src, so they are auto-imported (no import lines).
+
+// demo of the src::utils math lib.
+fn void math_demo()
+{
+	io::printfn("420 + 69 = %d", utils::add(420, 69));
+	io::printfn("67 * 11 = %d", utils::mul(67, 11));
+	io::printfn("737 - 489 = %d", utils::sub(737, 489));
+}
+
+// run every demo in order.
+fn void run()
+{
+	math_demo();
+	prims::layout_demo();
+	prims::readings_demo();
+}

@@ -1,0 +1,31 @@
+// Extensionless file in src/utils/ the directory doesn't bind the module,
+// this declaration does. Named can mirror the path: src::utils.
+module src::utils;
+
+fn int add(int a, int b)
+{
+	return a + b;
+}
+
+fn int mul(int a, int b)
+{
+	return a * b;
+}
+
+fn int sub(int a, int b)
+{
+	return a - b;
+}
+
+fn int sum(int[] values)
+{
+	int total = 0;
+	foreach (v : values) total += v;
+	return total;
+}
+
+fn int avg(int[] values)
+{
+	if (values.len == 0) return 0;
+	return sum(values) / (int)values.len;
+}

@@ -1,0 +1,11 @@
+{
+  // Explicit, extensionless file paths exercises the dotless-source support
+  "sources": [ "main", "src/app", "src/utils/math", "src/prims" ],
+  "output": "build",
+  "targets": {
+    "main": {
+      // executable | static-lib | dynamic-lib | test | benchmark | object-files | prepare
+      "type": "executable"
+    }
+  }
+}

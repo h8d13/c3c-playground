@@ -1,0 +1,110 @@
+module src::prims;
+import std::io;
+import std::math::random;
+import src::utils;            // sibling module: not auto-imported, unlike a child
+
+// types: three ways to spend bytes
+
+// pack below a byte: 3 flags share one byte, one bit each.
+bitstruct Flags : char
+{
+	bool a : 0;
+	bool b : 1;
+	bool c : 2;
+}
+
+// 7-bit number + 1-bit flag = exactly one byte, no waste.
+bitstruct Packed : char
+{
+	char value : 0..6;
+	bool flag  : 7;
+}
+
+// each field gets its own whole byte.
+struct Loose
+{
+	char value;
+	bool flag;
+}
+
+// int needs a 4-byte boundary, so 3 dead bytes appear after flag.
+struct Padded
+{
+	bool flag;
+	int  big;
+}
+
+// same 8 bytes as Padded, but a,b,c fill the gap for free.
+struct Thrifty
+{
+	bool flag;
+	char a;
+	char b;
+	char c;
+	int  big;
+}
+
+// value rolled 0..127, high derived (value > 64).
+bitstruct Reading : char
+{
+	char value : 0..6;
+	bool high  : 7;
+}
+
+// demo 1: where the bytes go? what the dog doing?
+
+fn void layout_demo()
+{
+	io::printn("layout: where the bytes go ...");
+
+	bool flag = true;
+	io::printfn("bool          @sizeof=%d byte (%d bits) for 1 bit of info",
+	            @sizeof(flag), @sizeof(flag) * 8);
+
+	char byte_val = 0;
+	byte_val |= 1 << 0;   // bit 0 = 1
+	byte_val |= 1 << 2;   // bit 2 = 4
+	io::printfn("byte by hand  bit0 + bit2 set = %d  (1 + 4)", byte_val);
+
+	Flags f;
+	f.a = true;
+	f.c = true;
+	io::printfn("Flags         @sizeof=%d byte  a=%s b=%s c=%s", @sizeof(f), f.a, f.b, f.c);
+
+	Packed p; p.value = 100; p.flag = true;
+	Loose  l; l.value = 100; l.flag = true;
+	io::printn("");
+	io::printn("a number(0..127) + a flag, packed vs loose:");
+	io::printfn("  Packed   %d byte   7 real bits + 1 share one byte, 0 wasted", @sizeof(p));
+	io::printfn("  Loose    %d bytes  each field grabs its own byte", @sizeof(l));
+
+	Padded  pad;
+	Thrifty thr; thr.a = 1; thr.b = 2; thr.c = 3;
+	io::printn("");
+	io::printn("a bool + an int, alignment forces a 4-byte boundary:");
+	io::printfn("  Padded   %d bytes  5 real (1+4), 3 wasted to padding", @sizeof(pad));
+	io::printfn("  Thrifty  %d bytes  same 8, a/b/c fill the gap -> 0 wasted", @sizeof(thr));
+}
+
+// demo 2: 10 random readings, each 1 byte and loop
+
+fn void readings_demo()
+{
+	io::printn("readings: 10 random samples ...");
+
+	Reading[10] readings;
+	int[10] vals;
+	for (int i = 0; i < 10; i++)
+	{
+		readings[i].value = (char)rand(128);        // 0..127
+		readings[i].high = readings[i].value > 64;  // derived flag
+		vals[i] = readings[i].value;
+		io::printfn("  #%2d  value=%3d  high=%s",
+		            i + 1, readings[i].value, readings[i].high);
+	}
+
+	Loose cmp;
+	usz used = @sizeof(readings);        // 10 readings packed = 10 B
+	io::printfn("sum=%d  average=%d   array=%d B  (would be %d B as Loose)",
+	            utils::sum(vals[..]), utils::avg(vals[..]), used, @sizeof(cmp) * 10);
+}

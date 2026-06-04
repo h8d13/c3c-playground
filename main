@@ -1,0 +1,12 @@
+// Extensionless entry file → module main.
+module main;
+import std::io;
+import src;
+
+fn int main()
+{
+	io::printn("calling into module src...");
+	src::run();
+	io::printn("called into module src.");
+	return 0;
+}
