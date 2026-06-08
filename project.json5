@@ -1,6 +1,6 @@
 {
   // Explicit, extensionless file paths exercises the dotless-source support
-  "sources": [ "main", "src/app", "src/utils/math", "src/prims" ],
+  "sources": [ "main", "src/app", "src/utils/math", "src/prims", "src/proc" ],
   "output": "build",
   "targets": {
     "main": {

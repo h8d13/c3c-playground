@@ -1,0 +1,67 @@
+// src/proc: spawn child processes, capture output, read exit codes.
+// child of src, so src::app auto-imports it (no import line there).
+module src::proc;
+import std::io;
+import std::os::process;
+
+// --- helper: the verbose buffer dance lives here, once ---
+
+// run a command, hand back its trimmed stdout. variadic, so call sites
+// stay brace-free: cmd_run("uname", "-sm").
+// owns the stack buffer, so it copies the result into the temp arena
+// (tmem) before returning, else the slice would dangle. no free needed.
+fn String? cmd_run(String... args)
+{
+	char[256] buf;
+	return process::run_capture_stdout(&buf, args)!.trim().copy(tmem);
+}
+
+// --- demos ---
+
+// capture a few children's stdout, all through the one helper.
+// `?? "failed"` swaps in a default if the optional is an error.
+fn void capture_demo()
+{
+	io::printn("process: capture child stdout ...");
+	io::printfn("  uname -sm -> %s", cmd_run("uname", "-sm") ?? "failed");
+	io::printfn("  whoami    -> %s", cmd_run("whoami") ?? "failed");
+	io::printfn("  nproc     -> %s", cmd_run("nproc") ?? "failed");
+}
+
+// run a child only for its exit code: 0 = success, non-zero = failure.
+fn void exit_code_demo()
+{
+	io::printn("process: read child exit codes ...");
+
+	String[] names = { "true", "false" };
+	foreach (name : names)
+	{
+		int? code = process::run({ name });
+		if (catch err = code)
+		{
+			io::printfn("  %s failed to run: %s", name, err);
+			continue;
+		}
+		io::printfn("  %s exited with %d", name, code);
+	}
+}
+
+// RawFd is the os-typed handle a child's stdio binds to.
+// it is CInt here (a posix fd); on windows the same alias is Win32_HANDLE.
+fn void rawfd_demo()
+{
+	io::printn("process: RawFd is typed per-os ...");
+
+	process::RawFd fd = 1;                  // 1 = stdout fd on posix
+	ProcessStdio bound = process::bind(fd);
+	io::printfn("  bound stdio action=%s onto fd=%d", bound.action, fd);
+	io::printfn("  RawFd width here = %d bytes (posix int)", @sizeof(fd));
+}
+
+// run every process demo in order.
+fn void process_demo()
+{
+	capture_demo();
+	exit_code_demo();
+	rawfd_demo();
+}

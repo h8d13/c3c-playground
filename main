@@ -1,12 +1,15 @@
+#!/usr/bin/env -S c3c run
+// vim: ft=c
 // Extensionless entry file → module main.
 module main;
 import std::io;
 import src;
 
 fn int main()
-{
-	io::printn("calling into module src...");
-	src::run();
-	io::printn("called into module src.");
-	return 0;
-}
+	{
+		io::printn("calling into module src...");
+		src::run();
+		io::printn("called into module src.");
+		return 0;
+	}
+// vim: ts=8 sw=8 noet

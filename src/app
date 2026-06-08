@@ -18,4 +18,5 @@ fn void run()
 	math_demo();
 	prims::layout_demo();
 	prims::readings_demo();
+	proc::process_demo();
 }
